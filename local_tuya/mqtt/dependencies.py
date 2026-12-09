@@ -1,4 +1,4 @@
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 
 from imbue import Package, auto_context
 
@@ -12,6 +12,6 @@ class MQTTPackage(Package):
         self._cfg = config
 
     @auto_context
-    async def client(self) -> AsyncIterator[Protocol]:
+    async def client(self) -> AsyncGenerator[Protocol]:
         async with MQTTClient(self._cfg) as client:
             yield client

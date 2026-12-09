@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import AsyncGenerator
 
 from imbue import Package, auto_context
 
@@ -46,16 +46,16 @@ class TuyaPackage(Package):
         )
 
     @auto_context(eager=True)
-    def heartbeat(self, notifier: EventNotifier) -> Iterator[Heartbeat]:
-        with Heartbeat(
+    async def heartbeat(self, notifier: EventNotifier) -> AsyncGenerator[Heartbeat]:
+        async with Heartbeat(
             interval=self._cfg.heartbeat_interval,
             event_notifier=notifier,
         ) as heartbeat:
             yield heartbeat
 
     @auto_context(eager=True)
-    def state_keeper(self, notifier: EventNotifier) -> Iterator[State]:
-        with State(
+    async def state_keeper(self, notifier: EventNotifier) -> AsyncGenerator[State]:
+        async with State(
             name=self._name,
             refresh_interval=self._cfg.state_refresh_interval,
             event_notifier=notifier,

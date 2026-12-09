@@ -45,10 +45,10 @@ class UpdateBuffer:
         self._retry_backoff = retry_backoff
         self._retry_task: BackgroundTask | None = None
 
-    def close(self) -> None:
-        self._update_task.cancel()
+    async def close(self) -> None:
+        await self._update_task.cancel()
         if self._retry_task:
-            self._retry_task.cancel()
+            await self._retry_task.cancel()
 
     def _set_state(self, event: TuyaStateUpdated) -> None:
         self._state = event.values
@@ -61,9 +61,9 @@ class UpdateBuffer:
         # Make sure nothing is currently updating the device.
         await self._update_finished.wait()
         # Stop any update currently in the buffer stage.
-        self._update_task.cancel()
+        await self._update_task.cancel()
         if self._buffer:
-            self._update_task.create()
+            await self._update_task.create()
             if not self._update_waiter:
                 self._update_waiter = asyncio.Future()
             await self._update_waiter
@@ -93,11 +93,11 @@ class UpdateBuffer:
             if self._update_waiter:
                 self._update_waiter.set_result(None)
             # This should not go in the `finally` as we don't want to retry if cancelled.
-            self._start_check_and_retry()
+            await self._start_check_and_retry()
         except Exception as e:
             if self._update_waiter:
                 self._update_waiter.set_exception(e)
-            self._start_check_and_retry()
+            await self._start_check_and_retry()
         finally:
             self._update_finished.set()
             self._update_waiter = None
@@ -117,11 +117,11 @@ class UpdateBuffer:
             return filtered
         return self._constraints.filter_values(filtered, self._state)
 
-    def _start_check_and_retry(self) -> None:
+    async def _start_check_and_retry(self) -> None:
         if not self._retries or self._retry_task:
             return
         self._retry_task = BackgroundTask(self._check_and_retry)
-        task = self._retry_task.create()
+        task = await self._retry_task.create()
 
         def _cleanup(_: asyncio.Task) -> None:
             self._retry_task = None

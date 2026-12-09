@@ -36,7 +36,7 @@ class State(PeriodicTask):
         self._notifier = event_notifier
         self._state: Values | None = None
 
-    def __enter__(self) -> Self:
+    async def __aenter__(self) -> Self:
         """Don't start automatically, only when connection is established."""
         return self
 

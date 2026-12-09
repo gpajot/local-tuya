@@ -85,7 +85,7 @@ class Device(AsyncExitStack, ABC):
                 ),
                 task="sending discovery",
             )
-        self.callback(self._buffer.close)
+        self.push_async_callback(self._buffer.close)
         await self.enter_async_context(self._tuya_protocol.initialize())
         return self
 
