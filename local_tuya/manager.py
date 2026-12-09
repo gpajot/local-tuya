@@ -35,7 +35,9 @@ class DeviceManager(AsyncExitStack):
                 self._create_and_run_device(device_config, protocol)
             )
             devices[device_config.config.tuya.id_] = device
-        self.enter_context(BackgroundTask(self._receive_commands, protocol, devices))
+        await self.enter_async_context(
+            BackgroundTask(self._receive_commands, protocol, devices)
+        )
         logger.info("initialized %d device(s)", len(self._cfg.devices))
 
     async def _stop(self) -> None:

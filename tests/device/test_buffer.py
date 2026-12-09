@@ -28,7 +28,7 @@ async def buffer(protocol, notifier):
     try:
         yield buf
     finally:
-        buf.close()
+        await buf.close()
 
 
 async def test_filter_with_state(buffer):

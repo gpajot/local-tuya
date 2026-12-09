@@ -116,7 +116,7 @@ class Transport(AsyncExitStack):
     async def __aenter__(self) -> Self:
         self.enter_context(self._get_seq_number)
         await self.enter_async_context(self._stream)
-        self.enter_context(self._receive_task)
+        await self.enter_async_context(self._receive_task)
         return self
 
     @contextmanager
@@ -138,7 +138,7 @@ class Transport(AsyncExitStack):
         # We assume the connection to be healthy when we receive responses.
         # As long as it is unhealthy, connection attempts will increase the backoff.
         self._backoff.reset()
-        self._reconnect_task.create()
+        await self._reconnect_task.create()
         return data
 
     async def _receive(self) -> None:

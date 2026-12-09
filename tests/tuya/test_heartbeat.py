@@ -17,7 +17,7 @@ def heartbeat(notifier):
 
 
 async def test_heartbeat(heartbeat, notifier, notifier_spy, assert_event_emitted):
-    with heartbeat:
+    async with heartbeat:
         await asyncio.sleep(0.015)
         notifier_spy.assert_not_called()
         await notifier.emit(TuyaConnectionEstablished())

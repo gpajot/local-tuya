@@ -18,7 +18,7 @@ class Heartbeat(PeriodicTask):
         event_notifier.register(TuyaConnectionClosed, lambda _: self.cancel())
         event_notifier.register(TuyaConnectionEstablished, lambda _: self.create())
 
-    def __enter__(self) -> Self:
+    async def __aenter__(self) -> Self:
         """Don't start automatically, only when connection is established."""
         return self
 

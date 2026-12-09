@@ -50,13 +50,13 @@ class MQTTClient(Protocol):
 
     async def __aenter__(self):
         self._closed = False
-        self._connect_task.create()
+        await self._connect_task.create()
         await self._connected.wait()
         return self
 
     async def __aexit__(self, exc_type, exc_val, exc_tb):
         self._closed = True
-        self._connect_task.cancel()
+        await self._connect_task.cancel()
         with contextlib.suppress(aiomqtt.MqttError):
             # Send offline status if disconnecting cleanly.
             # In case connection is not acquired, the Will will have already been done by broker.
@@ -85,7 +85,7 @@ class MQTTClient(Protocol):
             self._connected.clear()
             with contextlib.suppress(aiomqtt.MqttError):
                 await self._client.__aexit__(None, None, None)
-            self._connect_task.create()
+            await self._connect_task.create()
 
     async def receive_commands(self) -> AsyncIterator[tuple[str, Values]]:
         if self._closed:
@@ -120,20 +120,11 @@ class MQTTClient(Protocol):
             return None
         device_id: str = topic_parts[2]
         component_property = topic_parts[3]
-        if message.payload is None:
-            return None
         value: Value
-        if isinstance(message.payload, (int, float)):
-            value = message.payload
-        else:
-            try:
-                value = json.loads(message.payload)
-            except Exception:
-                value = (
-                    message.payload.decode()
-                    if isinstance(message.payload, (bytes, bytearray))
-                    else str(message.payload)
-                )
+        try:
+            value = json.loads(message.payload)
+        except Exception:
+            value = message.payload.decode()
         logger.debug(
             "received value for device %s:%s: %s",
             device_id,

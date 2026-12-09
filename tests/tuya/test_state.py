@@ -21,7 +21,7 @@ def state(notifier):
 async def test_connection_lifecycle(
     state, notifier, notifier_spy, assert_event_emitted
 ):
-    with state:
+    async with state:
         await asyncio.sleep(0.015)
         notifier_spy.assert_not_called()
         await notifier.emit(TuyaConnectionEstablished())
